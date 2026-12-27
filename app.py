@@ -3,6 +3,38 @@ import streamlit as st
 import pandas as pd
 import joblib
 import requests
+# Professional Dashboard Design
+st.markdown("""
+<style>
+.stApp {
+    background-color: #F4F8FC;
+}
+
+.main-header {
+    background: linear-gradient(90deg, #075985, #0284C7);
+    padding: 25px;
+    border-radius: 15px;
+    color: white;
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+div[data-testid="stMetric"] {
+    background-color: white;
+    padding: 18px;
+    border-radius: 12px;
+    border: 1px solid #DCE7F1;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.stButton > button {
+    background-color: #0284C7;
+    color: white;
+    border-radius: 8px;
+    border: none;
+}
+</style>
+""", unsafe_allow_html=True)
 def get_weather(district):
     # Find district location
     geo_url = "https://geocoding-api.open-meteo.com/v1/search"
@@ -96,7 +128,13 @@ if not st.session_state.logged_in:
 # Dashboard
 st.title("💧 Smart Water AI")
 
-st.subheader("AI-Based Water Shortage Prediction System")
+st.markdown("""
+<div class="main-header">
+    <h1>💧 Smart Water AI</h1>
+    <h3>AI-Based Water Shortage Prediction System</h3>
+    <p>Smart Monitoring | Live Weather | AI Prediction</p>
+</div>
+""", unsafe_allow_html=True)
 
 st.info(
     "Predict water shortage risk using rainfall, "
@@ -187,7 +225,16 @@ if st.button("Predict District Water Shortage"):
 
 # District Comparison Chart
 st.divider()
-st.header("📈 Tamil Nadu District Water Comparison")
+st.markdown("""
+<div style="
+    background-color:#E0F2FE;
+    padding:15px;
+    border-radius:12px;
+    border-left:5px solid #0284C7;">
+    <h2 style="color:#075985;">📈 Tamil Nadu District Water Comparison</h2>
+    <p style="color:#334155;">Compare water-level indicators across 38 districts.</p>
+</div>
+""", unsafe_allow_html=True)
 
 comparison_data = pd.DataFrame({
     "District": districts,
@@ -236,18 +283,37 @@ with col2:
 
 # Water Monitoring Overview
 st.divider()
-st.header("📊 Water Monitoring Overview")
+
+st.markdown("""
+<h2 style="color:#075985;">📊 Water Monitoring Overview</h2>
+<p style="color:#64748B;">Current water resource indicators</p>
+""", unsafe_allow_html=True)
 
 col1, col2, col3, col4 = st.columns(4)
 
-col1.metric("💧 Water Level", f"{water_level}%")
-col2.metric("🌧️ Rainfall", f"{rainfall} mm")
-col3.metric("🌡️ Temperature", f"{temperature} °C")
-col4.metric("🚰 Daily Usage", f"{usage} L")
+with col1:
+    st.metric("💧 Water Level", f"{water_level}%")
 
+with col2:
+    st.metric("🌧️ Rainfall", f"{rainfall} mm")
+
+with col3:
+    st.metric("🌡️ Temperature", f"{temperature} °C")
+
+with col4:
+    st.metric("🚰 Daily Usage", f"{usage} L")
 # AI Prediction
 st.divider()
-st.header("🤖 AI Water Shortage Prediction")
+st.markdown("""
+<div style="
+    background-color:#E0F2FE;
+    padding:15px;
+    border-radius:12px;
+    border-left:5px solid #0284C7;">
+    <h2 style="color:#075985;">🤖 AI Water Shortage Prediction</h2>
+    <p style="color:#334155;">Predict water shortage risk using AI-powered analysis.</p>
+</div>
+""", unsafe_allow_html=True)
 
 if st.button("Predict Water Shortage"):
 
@@ -289,6 +355,16 @@ st.bar_chart(
 )
 # AI Water Saving Suggestions
 st.divider()
+st.markdown("""
+<div style="
+    background-color:#E0F2FE;
+    padding:15px;
+    border-radius:12px;
+    border-left:5px solid #0284C7;">
+    <h3 style="color:#075985;">🌱 AI Water Saving Suggestions</h3>
+    <p style="color:#334155;">Smart recommendations to reduce water wastage.</p>
+</div>
+""", unsafe_allow_html=True)
 st.header("🌱 AI Water Saving Suggestions")
 
 st.write("Personalized water conservation tips based on your inputs.")
