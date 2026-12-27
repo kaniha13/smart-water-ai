@@ -2,7 +2,42 @@
 import streamlit as st
 import pandas as pd
 import joblib
+import requests
+def get_weather(district):
+    # Find district location
+    geo_url = "https://geocoding-api.open-meteo.com/v1/search"
 
+    geo_params = {
+        "name": district,
+        "count": 1,
+        "countryCode": "IN",
+        "language": "en",
+        "format": "json"
+    }
+
+    geo_response = requests.get(geo_url, params=geo_params)
+    geo_data = geo_response.json()
+
+    if not geo_data.get("results"):
+        raise ValueError("District location not found")
+
+    latitude = geo_data["results"][0]["latitude"]
+    longitude = geo_data["results"][0]["longitude"]
+
+    # Get live weather
+    url = "https://api.open-meteo.com/v1/forecast"
+
+    params = {
+        "latitude": latitude,
+        "longitude": longitude,
+        "current": "temperature_2m,relative_humidity_2m,precipitation,rain",
+        "timezone": "Asia/Kolkata"
+    }
+
+    response = requests.get(url, params=params)
+    data = response.json()
+
+    return data["current"]
 # Page Configuration
 st.set_page_config(
     page_title="Smart Water AI",
@@ -60,6 +95,7 @@ if not st.session_state.logged_in:
 
 # Dashboard
 st.title("💧 Smart Water AI")
+
 st.subheader("AI-Based Water Shortage Prediction System")
 
 st.info(
@@ -80,6 +116,30 @@ selected_district = st.selectbox(
     "Select District",
     districts
 )
+st.subheader(f"🌦️ Live Weather – {selected_district}")
+
+try:
+    weather = get_weather(selected_district)
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric(
+        "Temperature",
+        f"{weather['temperature_2m']} °C"
+    )
+
+    col2.metric(
+        "Humidity",
+        f"{weather['relative_humidity_2m']} %"
+    )
+
+    col3.metric(
+        "Rain",
+        f"{weather['rain']} mm"
+    )
+
+except Exception:
+    st.warning("Live weather data is currently unavailable.")
 
 water, rain, temp, usage = district_data.get(
     selected_district, [60, 40, 32, 450]
@@ -227,7 +287,35 @@ chart_data = pd.DataFrame({
 st.bar_chart(
     chart_data.set_index("Water Resources")
 )
+# AI Water Saving Suggestions
+st.divider()
+st.header("🌱 AI Water Saving Suggestions")
 
+st.write("Personalized water conservation tips based on your inputs.")
+
+if water_level < 40:
+    st.warning("⚠️ Water level is low!")
+    st.write("- Reduce unnecessary water usage.")
+    st.write("- Reuse household water for gardening.")
+    st.write("- Check taps and pipes for leakage.")
+
+elif rainfall < 30:
+    st.warning("🌧️ Rainfall is low!")
+    st.write("- Collect and store rainwater.")
+    st.write("- Avoid unnecessary water wastage.")
+    st.write("- Use water-saving methods for gardening.")
+
+elif usage > 600:
+    st.warning("🚰 Daily water usage is high!")
+    st.write("- Reduce daily water consumption.")
+    st.write("- Use buckets instead of long showers.")
+    st.write("- Repair leaking taps.")
+
+else:
+    st.success("✅ Your water usage is within the selected limits.")
+    st.write("- Continue saving water.")
+    st.write("- Monitor your daily water usage.")
+    st.write("- Collect rainwater whenever possible.")
 # About Project
 st.divider()
 st.header("ℹ️ About This Project")
